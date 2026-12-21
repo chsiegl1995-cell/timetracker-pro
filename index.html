@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TimeTracker Pro</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ font-family:Arial,sans-serif;
+ background:#f1f5f9;
+ color:#1e293b;
+ margin:0;
+ padding:20px
+}
+main{max-width:1100px;margin:auto}
+h1{text-align:center;color:#1e40af}
+section{
+ background:white;
+ padding:20px;
+ margin:18px 0;
+ border-radius:12px;
+ box-shadow:0 3px 12px #0001
+}
+button{
+ border:0;
+ border-radius:8px;
+ padding:10px 14px;
+ cursor:pointer;
+ font-weight:bold
+}
+button:hover{filter:brightness(.94)}
+button:focus-visible,input:focus-visible,
+select:focus-visible{outline:3px solid #60a5fa}
+input,select{
+ padding:10px;
+ border:1px solid #cbd5e1;
+ border-radius:8px;
+ font:inherit
+}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row input[type=text]{flex:1;min-width:160px}
+.blue{background:#2563eb;color:white}
+.green{background:#16a34a;color:white}
+.red{background:#dc2626;color:white}
+.gray{background:#e2e8f0;color:#334155}
+.cards{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:12px
+}
+.card{
+ border:2px solid #e2e8f0;
+ border-radius:12px;
+ padding:15px
+}
+.card.active{
+ border-color:#16a34a;
+ background:#f0fdf4
+}
+.card h3{overflow-wrap:anywhere}
+.clock{font-size:24px;font-weight:bold;margin:12px 0}
+.stats{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+ gap:12px
+}
+.stat{
+ background:#eff6ff;
+ padding:15px;
+ border-radius:10px;
+ text-align:center
+}
+.stat strong{
+ display:block;
+ font-size:25px;
+ color:#1d4ed8;
+ margin-top:8px
+}
+.calendar{
+ display:grid;
+ grid-template-columns:repeat(7,minmax(0,1fr));
+ gap:5px
+}
+.weekday{
+ text-align:center;
+ font-weight:bold;
+ background:#e2e8f0;
+ padding:8px
+}
+.day{
+ min-height:85px;
+ background:#f8fafc;
+ border:1px solid #cbd5e1;
+ text-align:left;
+ padding:7px;
+ display:flex;
+ flex-direction:column;
+ gap:8px;
+ overflow-wrap:anywhere
+}
+.day.selected{background:#bfdbfe}
+.day.today{border:2px solid #2563eb}
+.day small{color:#1d4ed8}
+.empty{min-height:85px}
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{
+ padding:10px;
+ border-bottom:1px solid #e2e8f0;
+ text-align:left
+}
+th{background:#f8fafc}
+.muted{color:#64748b}
+@media(max-width:600px){
+ body{padding:10px}
+ section{padding:12px}
+ .day,.empty{min-height:65px;padding:4px}
+ .day small{font-size:10px}
+}
+</style>
+</head>
+
+<body>
+<main>
+
+<h1>⏱️ TimeTracker Pro</h1>
+
+<section>
+ <h2 id="status">🔴 Keine Aufgabe aktiv</h2>
+</section>
+
+<section>
+ <h2>📊 Übersicht</h2>
+ <div class="stats">
+  <div class="stat">Heute<strong id="today">00:00:00</strong></div>
+  <div class="stat">Diese Woche<strong id="week">00:00:00</strong></div>
+  <div class="stat">Dieser Monat<strong id="month">00:00:00</strong></div>
+  <div class="stat">Gesamt<strong id="total">00:00:00</strong></div>
+ </div>
+</section>
+
+<section>
+ <h2>📂 Bereiche erstellen</h2>
+ <form id="areaForm" class="row">
+  <input id="areaName" type="text"
+   placeholder="Bereich, z. B. Privat" maxlength="60" required>
+  <input id="areaColor" type="color" value="#2563eb"
+   aria-label="Bereichsfarbe">
+  <button class="blue">Bereich hinzufügen</button>
+ </form>
+ <div id="areas" class="row" style="margin-top:15px"></div>
+</section>
+
+<section>
+ <h2>➕ Aufgaben erstellen</h2>
+ <form id="taskForm" class="row">
+  <select id="taskArea" required></select>
+  <input id="taskName" type="text"
+   placeholder="Aufgabenname" maxlength="80" required>
+  <button class="blue">Aufgabe hinzufügen</button>
+ </form>
+</section>
+
+<section>
+ <div class="row" style="justify-content:space-between">
+  <h2>▶️ Meine Aufgaben</h2>
+  <select id="filter"></select>
+ </div>
+ <div id="tasks" class="cards"></div>
+</section>
+
+<section>
+ <div class="row" style="justify-content:space-between">
+  <button class="gray" id="prev">◀</button>
+  <h2 id="monthTitle"></h2>
+  <button class="gray" id="next">▶</button>
+ </div>
+ <div id="calendar" class="calendar"></div>
+</section>
+
+<section>
+ <h2 id="dayTitle">📅 Tagesübersicht</h2>
+ <div id="daySummary"></div>
+ <div class="tablewrap">
+  <table>
+   <thead>
+    <tr>
+     <th>Bereich</th>
+     <th>Aufgabe</th>
+     <th>Start</th>
+     <th>Ende</th>
+     <th>Dauer</th>
+     <th>Aktion</th>
+    </tr>
+   </thead>
+   <tbody id="dayRows"></tbody>
+  </table>
+ </div>
+</section>
+
+<section>
+ <h2>📥 Export und Datensicherung</h2>
+ <div class="row">
+  <button class="blue" id="csv">CSV für Excel</button>
+  <button class="gray" id="backup">Backup herunterladen</button>
+  <button class="gray" id="import">Backup importieren</button>
+  <input id="backupFile" type="file" accept=".json"
+   style="display:none">
+ </div>
+ <p class="muted">
+  Die Daten werden lokal im Browser gespeichert.
+  Bitte regelmäßig eine Datensicherung erstellen.
+ </p>
+</section>
+
+</main>
+
+<script>
+"use strict";
+
+const KEY = "timetracker_pro_v1";
+const $ = id => document.getElementById(id);
+
+let data = {
+ areas: [],
+ tasks: [],
+ entries: [],
+ active: null
+};
+
+let viewDate = new Date();
+let selectedDate = dateKey(new Date());
+let selectedFilter = "all";
+
+function uid(){
+ return crypto.randomUUID
+  ? crypto.randomUUID()
+  : Date.now() + "_" + Math.random();
+}
+
+function dateKey(d){
+ return [
+  d.getFullYear(),
+  String(d.getMonth()+1).padStart(2,"0"),
+  String(d.getDate()).padStart(2,"0")
+ ].join("-");
+}
+
+function parseDate(k){
+ const [y,m,d] = k.split("-").map(Number);
+ return new Date(y,m-1,d);
+}
+
+function dayRange(k){
+ const start = parseDate(k);
+ const end = new Date(start);
+ end.setDate(end.getDate()+1);
+ return [start.getTime(),end.getTime()];
+}
+
+function format(ms){
+ const s = Math.max(0,Math.floor(ms/1000));
+ return [
+  Math.floor(s/3600),
+  Math.floor(s%3600/60),
+  s%60
+ ].map(n=>String(n).padStart(2,"0")).join(":");
+}
+
+function clock(ms){
+ return new Date(ms).toLocaleTimeString("de-AT",{
+  hour:"2-digit",
+  minute:"2-digit",
+  second:"2-digit"
+ });
+}
+
+function save(){
+ try{
+  localStorage.setItem(KEY,JSON.stringify(data));
+ }catch(e){
+  alert("Speichern fehlgeschlagen.");
+ }
+}
+
+function load(){
+ try{
+  const d=JSON.parse(localStorage.getItem(KEY)||"null");
+  if(d && Array.isArray(d.areas) &&
+     Array.isArray(d.tasks) && Array.isArray(d.entries)){
+   data=d;
+  }
+ }catch(e){
+  alert("Gespeicherte Daten konnten nicht geladen werden.");
+ }
+}
+
+function area(id){
+ return data.areas.find(a=>a.id===id);
+}
+
+function task(id){
+ return data.tasks.find(t=>t.id===id);
+}
+
+function intervals(){
+ const list=[...data.entries];
+ if(data.active){
+  list.push({
+   ...data.active,
+   id:"running",
+   end:Date.now()
+  });
+ }
+ return list;
+}
+
+function overlap(a,b,c,d){
+ return Math.max(0,Math.min(b,d)-Math.max(a,c));
+}
+
+function duration(from,to,taskId=null){
+ return intervals().reduce((sum,e)=>{
+  if(taskId && e.taskId!==taskId)return sum;
+  return sum+overlap(e.start,e.end,from,to);
+ },0);
+}
+
+function dayDuration(k){
+ return duration(...dayRange(k));
+}
+
+function taskDuration(id){
+ return intervals()
+  .filter(e=>e.taskId===id)
+  .reduce((sum,e)=>sum+Math.max(0,e.end-e.start),0);
+}
+
+function finish(end){
+ if(!data.active)return;
+ if(end>data.active.start){
+  data.entries.push({
+   ...data.active,
+   id:uid(),
+   end
+  });
+ }
+ data.active=null;
+}
+
+function toggleTask(id){
+ if(data.active?.taskId===id){
+  finish(Date.now());
+ }else{
+  const t=task(id);
+  if(!t)return;
+  const a=area(t.areaId);
+  if(!a)return;
+  const now=Date.now();
+  if(data.active)finish(now);
+  data.active={
+   taskId:id,
+   areaId:a.id,
+   taskName:t.name,
+   areaName:a.name,
+   start:now
+  };
+ }
+ save();
+ render();
+}
+
+function makeButton(label,cls,action){
+ const b=document.createElement("button");
+ b.type="button";
+ b.className=cls;
+ b.textContent=label;
+ b.onclick=action;
+ return b;
+}
+
+function addArea(e){
+ e.preventDefault();
+ const name=$("areaName").value.trim();
+ if(!name)return;
+
+ data.areas.push({
+  id:uid(),
+  name,
+  color:$("areaColor").value
+ });
+
+ $("areaName").value="";
+ save();
+ render();
+}
+
+function addTask(e){
+ e.preventDefault();
+ const name=$("taskName").value.trim();
+ const areaId=$("taskArea").value;
+
+ if(!name || !area(areaId)){
+  alert("Bitte zuerst einen Bereich erstellen.");
+  return;
+ }
+
+ data.tasks.push({id:uid(),name,areaId});
+ $("taskName").value="";
+ save();
+ render();
+}
+
+function editArea(id){
+ const a=area(id);
+ const name=prompt("Bereich umbenennen:",a.name);
+ if(name===null || !name.trim())return;
+ a.name=name.trim().slice(0,60);
+ save();
+ render();
+}
+
+function editTask(id){
+ const t=task(id);
+ const name=prompt("Aufgabe umbenennen:",t.name);
+ if(name===null || !name.trim())return;
+ t.name=name.trim().slice(0,80);
+ save();
+ render();
+}
+
+function deleteTask(id){
+ if(data.active?.taskId===id){
+  alert("Bitte zuerst den Timer stoppen.");
+  return;
+ }
+ if(!confirm("Aufgabe löschen? Alte Buchungen bleiben erhalten."))return;
+ data.tasks=data.tasks.filter(t=>t.id!==id);
+ save();
+ render();
+}
+
+function renderAreas(){
+ const box=$("areas");
+ const select=$("taskArea");
+ const filter=$("filter");
+
+ box.replaceChildren();
+ select.replaceChildren();
+ filter.replaceChildren();
+
+ filter.add(new Option("Alle Bereiche","all"));
+
+ data.areas.forEach(a=>{
+  const b=makeButton(a.name+" ✏️","gray",()=>editArea(a.id));
+  b.style.borderLeft="6px solid "+a.color;
+  box.append(b);
+  select.add(new Option(a.name,a.id));
+  filter.add(new Option(a.name,a.id));
+ });
+
+ if(!data.areas.length){
+  box.textContent="Noch keine Bereiche vorhanden.";
+ }
+
+ filter.value=data.areas.some(a=>a.id===selectedFilter)
+  ? selectedFilter : "all";
+ selectedFilter=filter.value;
+}
+
+function renderTasks(){
+ const box=$("tasks");
+ box.replaceChildren();
+
+ const list=data.tasks.filter(t=>
+  selectedFilter==="all" || t.areaId===selectedFilter
+ );
+
+ if(!list.length){
+  box.textContent="Noch keine Aufgaben vorhanden.";
+  return;
+ }
+
+ list.forEach(t=>{
+  const a=area(t.areaId);
+  const active=data.active?.taskId===t.id;
+
+  const card=document.createElement("div");
+  card.className="card"+(active?" active":"");
+  card.style.borderTop="5px solid "+(a?.color||"#64748b");
+
+  const category=document.createElement("small");
+  category.textContent=a?.name||"Archivierter Bereich";
+
+  const title=document.createElement("h3");
+  title.textContent=t.name;
+
+  const status=document.createElement("div");
+  status.textContent=active?"🟢 AKTIV":"🔴 INAKTIV";
+
+  const timer=document.createElement("div");
+  timer.className="clock";
+  timer.textContent=format(taskDuration(t.id));
+
+  const actions=document.createElement("div");
+  actions.className="row";
+
+  actions.append(
+   makeButton(
+    active?"■ Stoppen":"▶ Starten",
+    active?"red":"green",
+    ()=>toggleTask(t.id)
+   ),
+   makeButton("✏️","gray",()=>editTask(t.id)),
+   makeButton("Löschen","gray",()=>deleteTask(t.id))
+  );
+
+  card.append(category,title,status,timer,actions);
+  box.append(card);
+ });
+}
+
+function renderStats(){
+ const now=new Date();
+ const midnight=new Date(
+  now.getFullYear(),now.getMonth(),now.getDate()
+ );
+ const week=new Date(midnight);
+ week.setDate(week.getDate()-(week.getDay()+6)%7);
+
+ const month=new Date(
+  now.getFullYear(),now.getMonth(),1
+ );
+
+ $("today").textContent=format(dayDuration(dateKey(now)));
+ $("week").textContent=format(duration(week.getTime(),Date.now()));
+ $("month").textContent=format(duration(month.getTime(),Date.now()));
+
+ $("total").textContent=format(
+  intervals().reduce((s,e)=>s+Math.max(0,e.end-e.start),0)
+ );
+
+ $("status").textContent=data.active
+  ?"🟢 Aktiv: "+(task(data.active.taskId)?.name||
+    data.active.taskName)+" | "+format(Date.now()-data.active.start)
+  :"🔴 Keine Aufgabe aktiv";
+}
+
+function renderCalendar(){
+ const box=$("calendar");
+ box.replaceChildren();
+
+ const y=viewDate.getFullYear();
+ const m=viewDate.getMonth();
+
+ $("monthTitle").textContent=viewDate.toLocaleDateString("de-AT",{
+  month:"long",year:"numeric"
+ });
+
+ ["Mo","Di","Mi","Do","Fr","Sa","So"].forEach(w=>{
+  const d=document.createElement("div");
+  d.className="weekday";
+  d.textContent=w;
+  box.append(d);
+ });
+
+ const offset=(new Date(y,m,1).getDay()+6)%7;
+ for(let i=0;i<offset;i++){
+  const d=document.createElement("div");
+  d.className="empty";
+  box.append(d);
+ }
+
+ const count=new Date(y,m+1,0).getDate();
+
+ for(let n=1;n<=count;n++){
+  const k=dateKey(new Date(y,m,n));
+  const ms=dayDuration(k);
+
+  const b=makeButton("","day",()=>{
+   selectedDate=k;
+   renderCalendar();
+   renderDay();
+  });
+
+  if(k===selectedDate)b.classList.add("selected");
+  if(k===dateKey(new Date()))b.classList.add("today");
+
+  const number=document.createElement("strong");
+  number.textContent=n;
+  b.append(number);
+
+  if(ms){
+   const hours=document.createElement("small");
+   hours.textContent=format(ms);
+   b.append(hours);
+  }
+  box.append(b);
+ }
+}
+
+function renderDay(){
+ const [from,to]=dayRange(selectedDate);
+ const list=intervals().filter(e=>
+  overlap(e.start,e.end,from,to)>0
+ ).sort((a,b)=>a.start-b.start);
+
+ $("dayTitle").textContent="📅 "+
+  parseDate(selectedDate).toLocaleDateString("de-AT");
+
+ const summary=$("daySummary");
+ const rows=$("dayRows");
+ summary.replaceChildren();
+ rows.replaceChildren();
+
+ if(!list.length){
+  summary.textContent="Keine Buchungen vorhanden.";
+  return;
+ }
+
+ const groups=new Map();
+ list.forEach(e=>{
+  const current=groups.get(e.taskId)||0;
+  groups.set(e.taskId,current+
+   overlap(e.start,e.end,from,to));
+ });
+
+ groups.forEach((ms,id)=>{
+  const p=document.createElement("p");
+  const e=list.find(x=>x.taskId===id);
+  p.textContent=(task(id)?.name||e.taskName)+": "+format(ms);
+  summary.append(p);
+ });
+
+ const total=document.createElement("strong");
+ total.textContent="Gesamt: "+format(dayDuration(selectedDate));
+ summary.append(total);
+
+ list.forEach(e=>{
+  const tr=document.createElement("tr");
+
+  const values=[
+   area(e.areaId)?.name||e.areaName,
+   task(e.taskId)?.name||e.taskName,
+   clock(Math.max(from,e.start)),
+   e.id==="running"?"Läuft":clock(Math.min(to,e.end)),
+   format(overlap(e.start,e.end,from,to))
+  ];
+
+  values.forEach(value=>{
+   const td=document.createElement("td");
+   td.textContent=value;
+   tr.append(td);
+  });
+
+  const action=document.createElement("td");
+  if(e.id==="running"){
+   action.textContent="Aktiv";
+  }else{
+   action.append(makeButton("Löschen","gray",()=>{
+    if(!confirm("Diese Buchung löschen?"))return;
+    data.entries=data.entries.filter(x=>x.id!==e.id);
+    save();
+    render();
+   }));
+  }
+
+  tr.append(action);
+  rows.append(tr);
+ });
+}
+
+function download(name,content,type){
+ const blob=new Blob([content],{type});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download=name;
+ document.body.append(a);
+ a.click();
+ a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+function csvCell(value){
+ let s=String(value??"");
+ if(/^\s*[=+\-@\t\r]/.test(s))s="'"+s;
+ return '"'+s.replace(/"/g,'""')+'"';
+}
+
+function exportCSV(){
+ const rows=[[
+  "Datum","Bereich","Aufgabe","Start",
+  "Ende","Stunden dezimal","Dauer"
+ ]];
+
+ intervals().forEach(e=>{
+  let cursor=e.start;
+
+  while(cursor<e.end){
+   const k=dateKey(new Date(cursor));
+   const end=Math.min(e.end,dayRange(k)[1]);
+   const ms=end-cursor;
+
+   rows.push([
+    k,
+    area(e.areaId)?.name||e.areaName,
+    task(e.taskId)?.name||e.taskName,
+    clock(cursor),
+    clock(end),
+    (ms/3600000).toFixed(4).replace(".",","),
+    format(ms)
+   ]);
+
+   cursor=end;
+  }
+ });
+
+ const csv="\uFEFF"+rows.map(row=>
+  row.map(csvCell).join(";")
+ ).join("\r\n");
+
+ download("TimeTracker.csv",csv,"text/csv;charset=utf-8");
+}
+
+function backup(){
+ download(
+  "TimeTracker_Backup.json",
+  JSON.stringify(data,null,2),
+  "application/json"
+ );
+}
+
+async function importBackup(event){
+ const file=event.target.files[0];
+ if(!file)return;
+
+ try{
+  const d=JSON.parse(await file.text());
+
+  if(!Array.isArray(d.areas)||
+     !Array.isArray(d.tasks)||
+     !Array.isArray(d.entries)){
+   throw new Error("Ungültiges Backup");
+  }
+
+  if(!confirm("Aktuelle Daten durch Backup ersetzen?"))return;
+
+  data=d;
+  if(!data.active)data.active=null;
+  save();
+  render();
+  alert("Backup erfolgreich importiert.");
+ }catch(e){
+  alert("Backup konnte nicht importiert werden.");
+ }finally{
+  event.target.value="";
+ }
+}
+
+function render(){
+ renderAreas();
+ renderTasks();
+ renderStats();
+ renderCalendar();
+ renderDay();
+}
+
+$("areaForm").addEventListener("submit",addArea);
+$("taskForm").addEventListener("submit",addTask);
+
+$("filter").addEventListener("change",e=>{
+ selectedFilter=e.target.value;
+ renderTasks();
+});
+
+$("prev").onclick=()=>{
+ viewDate=new Date(
+  viewDate.getFullYear(),viewDate.getMonth()-1,1
+ );
+ renderCalendar();
+};
+
+$("next").onclick=()=>{
+ viewDate=new Date(
+  viewDate.getFullYear(),viewDate.getMonth()+1,1
+ );
+ renderCalendar();
+};
+
+$("csv").onclick=exportCSV;
+$("backup").onclick=backup;
+$("import").onclick=()=>$("backupFile").click();
+
+$("backupFile").addEventListener("change",importBackup);
+
+load();
+render();
+
+setInterval(()=>{
+ renderStats();
+ if(data.active){
+  renderTasks();
+  renderCalendar();
+  renderDay();
+ }
+},1000);
+</script>
+
+</body>
+</html>
+</body>
+</html>
