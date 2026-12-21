@@ -660,6 +660,19 @@ body.authenticated #authBar {
 #helpPanel[hidden]{display:none}
 body:not(.authenticated) #authBar{display:none}
 @media(max-width:800px){.app-layout{grid-template-columns:1fr}.sidebar{position:static}}
+
+/* V7.2 Diagramm- und Layoutkorrektur */
+.ring-chart{width:240px;max-width:80vw;aspect-ratio:1/1;height:auto;min-height:240px;display:grid;place-items:center;border-radius:50%;margin:16px auto;flex-shrink:0}
+.ring-center{width:58%;height:58%;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-weight:700;min-height:0}
+.ring-legend{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0}
+.ring-legend span{display:inline-flex;align-items:center;gap:6px;font-size:12px}
+.ring-legend i{display:inline-block;width:12px;height:12px;border-radius:3px}
+.column-chart{display:flex;align-items:flex-end;gap:14px;overflow-x:auto;min-height:250px;padding:12px 6px;border-bottom:1px solid var(--line)}
+.column-item{min-width:70px;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;height:220px}
+.column-item .column-bar{width:min(65%,64px);min-height:2px;background:linear-gradient(#38bdf8,#2563eb);border-radius:6px 6px 0 0}
+.column-item small{font-size:11px;text-align:center;overflow-wrap:anywhere}
+.widget{cursor:grab}.widget.dragging{opacity:.45}.widget.over{outline:3px dashed #2563eb;outline-offset:2px}
+.widget button,.widget input,.widget select{cursor:auto}
 </style>
 </head>
 
@@ -2406,136 +2419,97 @@ function renderSummary() {
 function renderChart(entries, from, to) {
     const root = $("barChart");
     root.replaceChildren();
-
+    root.classList.remove("column-chart");
     const mode = $("chartMode").value;
     const totals = new Map();
-
-    entries.forEach(e => {
-        let name;
-
-        if (mode === "areas") {
-            name =
-                area(e.areaId)?.name ||
-                e.areaName ||
-                "Bereich";
-        } else if (mode === "tasks") {
-            name =
-                task(e.taskId)?.name ||
-                e.taskName ||
-                "Aufgabe";
-        } else {
-            name = dayKey(
-                new Date(e.start)
-            );
+    const add = (key,ms) => totals.set(key,(totals.get(key)||0)+ms);
+    if (mode === "days") {
+        for(let d=new Date(from);d.getTime()<to;d.setDate(d.getDate()+1)) {
+            const key=dayKey(d), [a,b]=dayRange(key);
+            add(key,entries.reduce((sum,e)=>sum+overlap(e.start,e.end,a,b),0));
         }
-
-        totals.set(
-            name,
-            (totals.get(name) || 0) +
-            overlap(e.start, e.end, from, to)
-        );
-    });
-
-    const values = [...totals.entries()]
-        .sort((a, b) => b[1] - a[1]);
-
-    const max = Math.max(
-        1,
-        ...values.map(v => v[1])
-    );
-
-    if (chartType === "ring") {
-        const total = values.reduce(
-            (sum, v) => sum + v[1],
-            0
-        );
-
-        if (!total) return;
-
-        const palette = [
-            "#38bdf8",
-            "#818cf8",
-            "#34d399",
-            "#fbbf24",
-            "#fb7185"
-        ];
-
-        let accumulated = 0;
-
-        const segments = values.map(
-            ([name, ms], index) => {
-                const start =
-                    accumulated / total * 100;
-
-                accumulated += ms;
-
-                const end =
-                    accumulated / total * 100;
-
-                return (
-                    palette[index % palette.length] +
-                    " " + start + "% " +
-                    end + "%"
-                );
-            }
-        );
-
-        const ring =
-            document.createElement("div");
-
-        ring.className = "ring-chart";
-        ring.style.background =
-            "conic-gradient(" +
-            segments.join(",") +
-            ")";
-
-        const center =
-            document.createElement("div");
-
-        center.className = "ring-center";
-        center.textContent = fmt(total);
-
-        ring.append(center);
-        root.append(ring);
-
-        return;
+    } else {
+        entries.forEach(e => {
+            const name=mode === "areas"
+                ? (area(e.areaId)?.name || e.areaName || "Bereich")
+                : (task(e.taskId)?.name || e.taskName || "Aufgabe");
+            add(name,overlap(e.start,e.end,from,to));
+        });
     }
-
-    values.forEach(([name, ms]) => {
-        const row =
-            document.createElement("div");
-
-        row.className = "bar-row";
-
-        const track =
-            document.createElement("div");
-
-        track.className = "bar-track";
-
-        const fill =
-            document.createElement("div");
-
-        fill.className = "bar-fill";
-
-        fill.style.width =
-            (ms / max * 100) + "%";
-
-        track.append(fill);
-
-        row.append(
-            text("span", name),
-            track,
-            text("strong", fmt(ms))
-        );
-
-        root.append(row);
+    const values=[...totals.entries()].filter(v=>v[1]>0).sort((a,b)=>b[1]-a[1]);
+    if(!values.length){root.append(text("p","Keine Zeiten im gewählten Zeitraum."));return;}
+    const max=Math.max(...values.map(v=>v[1]));
+    const palette=["#38bdf8","#818cf8","#34d399","#fbbf24","#fb7185","#c084fc","#2dd4bf","#f97316"];
+    document.querySelectorAll('[data-chart]').forEach(b=>b.classList.toggle('selected-chart',b.dataset.chart===chartType));
+    if(chartType==="ring"){
+        const total=values.reduce((sum,v)=>sum+v[1],0);
+        let cursor=0;
+        const segments=values.map(([name,ms],i)=>{
+            const start=cursor;cursor+=ms/total*100;
+            return `${palette[i%palette.length]} ${start}% ${cursor}%`;
+        });
+        const ring=document.createElement("div");ring.className="ring-chart";
+        ring.style.background=`conic-gradient(${segments.join(',')})`;
+        const center=document.createElement("div");center.className="ring-center";center.textContent=fmt(total);
+        ring.append(center);root.append(ring);
+        const legend=document.createElement("div");legend.className="ring-legend";
+        values.forEach(([name,ms],i)=>{
+            const label=document.createElement("span"),swatch=document.createElement("i");
+            swatch.style.background=palette[i%palette.length];label.append(swatch,document.createTextNode(`${name}: ${fmt(ms)}`));legend.append(label);
+        });root.append(legend);return;
+    }
+    if(chartType==="column"){
+        root.classList.add("column-chart");
+        values.forEach(([name,ms])=>{
+            const item=document.createElement("div");item.className="column-item";
+            const value=text("small",fmt(ms));
+            const bar=document.createElement("div");bar.className="column-bar";
+            bar.style.height=`${Math.max(2,ms/max*165)}px`;bar.title=`${name}: ${fmt(ms)}`;
+            item.append(value,bar,text("small",name));root.append(item);
+        });return;
+    }
+    values.forEach(([name,ms])=>{
+        const row=document.createElement("div");row.className="bar-row";
+        const track=document.createElement("div");track.className="bar-track";
+        const fill=document.createElement("div");fill.className="bar-fill";fill.style.width=`${ms/max*100}%`;
+        track.append(fill);row.append(text("span",name),track,text("strong",fmt(ms)));root.append(row);
     });
 }
-
-/* =====================================
-   GESAMTDARSTELLUNG
-===================================== */
-
+function setupWidgetDrag(){
+    const dashboard=$("dashboard");
+    let source=null;
+    dashboard.querySelectorAll('.widget').forEach(widget=>{
+        widget.draggable=true;
+        widget.addEventListener('dragstart',e=>{
+            if(e.target.closest('button,input,select,form,a,dialog')){e.preventDefault();return;}
+            source=widget;widget.classList.add('dragging');
+            e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',widget.dataset.widget||'widget');
+        });
+        widget.addEventListener('dragover',e=>{e.preventDefault();widget.classList.add('over');});
+        widget.addEventListener('dragleave',()=>widget.classList.remove('over'));
+        widget.addEventListener('drop',e=>{
+            e.preventDefault();widget.classList.remove('over');
+            if(!source||source===widget)return;
+            const children=[...dashboard.children],from=children.indexOf(source),to=children.indexOf(widget);
+            if(from<0||to<0)return;
+            if(from<to)widget.after(source);else widget.before(source);
+            db.layout=[...dashboard.querySelectorAll('.widget')].map(x=>x.dataset.widget);
+            save();
+        });
+        widget.addEventListener('dragend',()=>{source=null;dashboard.querySelectorAll('.widget').forEach(x=>x.classList.remove('dragging','over'));});
+    });
+    dashboard.querySelectorAll('.move').forEach(b=>{
+        b.type='button';
+        b.onclick=()=>{
+            const widget=b.closest('.widget'),other=Number(b.dataset.dir)<0?widget.previousElementSibling:widget.nextElementSibling;
+            if(!other||!other.classList.contains('widget'))return;
+            if(Number(b.dataset.dir)<0)other.before(widget);else other.after(widget);
+            db.layout=[...dashboard.querySelectorAll('.widget')].map(x=>x.dataset.widget);save();
+        };
+    });
+    const order=Array.isArray(db.layout)?db.layout:[];
+    order.forEach(name=>{const widget=[...dashboard.querySelectorAll('.widget')].find(x=>x.dataset.widget===name);if(widget)dashboard.append(widget);});
+}
 function render() {
     renderAreas();
     renderTasks();
@@ -3004,6 +2978,7 @@ function startApplication(user) {
         management.append(areasWidget);
     }
 
+    setupWidgetDrag();
     $("palette").append(
         colorPicker(
             chosen,
