@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de">
-<head>
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
 <meta charset="utf-8">
 <meta name="viewport"
       content="width=device-width,initial-scale=1">
@@ -650,6 +650,16 @@ body.authenticated #authBar {
     }
 }
 
+
+.summary-group{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0}
+.summary-entry{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px;border-top:1px solid var(--line)}
+.ring-chart{width:min(240px,80vw);height:min(240px,80vw);border-radius:50%;display:grid;place-items:center;margin:15px auto}
+.ring-center{width:58%;height:58%;background:var(--panel);border-radius:50%;display:grid;place-items:center;font-weight:bold}
+#helpFloat{position:fixed;right:15px;top:50%;width:48px;height:48px;border-radius:50%;background:#2563eb;color:white;z-index:30}
+#helpPanel{position:fixed;right:15px;top:calc(50% + 54px);max-width:min(350px,calc(100vw - 30px));padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);z-index:30}
+#helpPanel[hidden]{display:none}
+body:not(.authenticated) #authBar{display:none}
+@media(max-width:800px){.app-layout{grid-template-columns:1fr}.sidebar{position:static}}
 </style>
 </head>
 
@@ -1196,7 +1206,7 @@ body.authenticated #authBar {
     </div>
 
     <p class="muted">
-        Lokale Testversion mit Supabase-Anmeldung.
+        Lokale Testversion mit Supabase-Anmeldung. Bitte regelmäßig JSON-Backups erstellen.
         Die Zeitbuchungen werden noch nicht online
         synchronisiert.
     </p>
