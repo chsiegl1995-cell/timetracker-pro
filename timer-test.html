@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>TimeTracker Pro - Timer Test</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: "Segoe UI", Arial, sans-serif;
+    background: linear-gradient(135deg, #10233f, #24558a);
+    color: #1e293b;
+    padding: 25px;
+}
+
+.container {
+    max-width: 750px;
+    margin: auto;
+    padding: 25px;
+    background: rgba(255,255,255,0.95);
+    border-radius: 20px;
+    box-shadow: 0 15px 40px #0003;
+}
+
+h1 {
+    text-align: center;
+    color: #1d4ed8;
+}
+
+.subtitle {
+    text-align: center;
+    color: #64748b;
+}
+
+.timer {
+    text-align: center;
+    font-size: 46px;
+    font-weight: bold;
+    margin: 25px 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.status {
+    text-align: center;
+    font-weight: bold;
+    margin: 15px 0;
+}
+
+.buttons {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+button {
+    border: none;
+    padding: 14px 20px;
+    border-radius: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.start {
+    background: #16a34a;
+    color: white;
+}
+
+.pause {
+    background: #f59e0b;
+    color: #172033;
+}
+
+.stop {
+    background: #dc2626;
+    color: white;
+}
+
+.secondary {
+    background: #e2e8f0;
+    color: #1e293b;
+}
+
+.info {
+    margin-top: 25px;
+    padding: 15px;
+    background: #eff6ff;
+    border-radius: 12px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    text-align: left;
+    padding: 10px;
+    border-bottom: 1px solid #cbd5e1;
+}
+
+#message {
+    margin-top: 15px;
+    overflow-wrap: anywhere;
+}
+
+.error {
+    color: #b91c1c;
+}
+
+.success {
+    color: #15803d;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>⏱ TimeTracker Pro</h1>
+
+    <p class="subtitle">
+        Supabase Timer-Funktionstest
+    </p>
+
+    <div class="info">
+        <strong>Benutzer:</strong>
+        <span id="userEmail">Prüfung läuft ...</span>
+
+        <p>
+            <strong>Aufgabe:</strong>
+            Timer Testaufgabe
+        </p>
+    </div>
+
+    <div class="timer" id="timer">
+        00:00:00
+    </div>
+
+    <div class="status" id="status">
+        Lade Timerstatus ...
+    </div>
+
+    <div class="buttons">
+
+        <button id="start" class="start" disabled>
+            ▶ Start
+        </button>
+
+        <button id="pause" class="pause" disabled>
+            ⏸ Pause
+        </button>
+
+        <button id="resume" class="start" disabled>
+            ▶ Weiter
+        </button>
+
+        <button id="stop" class="stop" disabled>
+            ■ Stopp
+        </button>
+
+    </div>
+
+    <div class="buttons" style="margin-top:15px">
+
+        <button id="refresh" class="secondary" disabled>
+            🔄 Aktualisieren
+        </button>
+
+        <button id="logout" class="secondary">
+            Abmelden
+        </button>
+
+    </div>
+
+    <div id="message" role="status" aria-live="polite"></div>
+
+    <h2>Gespeicherte Zeitabschnitte</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Start</th>
+                <th>Ende</th>
+                <th>Dauer</th>
+            </tr>
+        </thead>
+
+        <tbody id="entries"></tbody>
+    </table>
+
+    <p>
+        <strong>Gesamtzeit:</strong>
+        <span id="total">00:00:00</span>
+    </p>
+
+</div>
+
+<script type="module">
+
+import { createClient }
+from "https://esm.sh/@supabase/supabase-js@2";
+
+const SUPABASE_URL =
+    "https://jwpllagmrkvhpbalqzub.supabase.co";
+
+const SUPABASE_KEY =
+    "sb_publishable_6W8O2KgKeIC4pVJkDL-C4A_83aAr26H";
+
+const TASK_ID =
+    "a811add7-2328-4bdb-8ccd-e74c2e2b780b";
+
+const supabase = createClient(
+    SUPABASE_URL,
+    SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+let currentUser = null;
+let activeTimer = null;
+let entries = [];
+let busy = false;
+
+function formatDuration(ms) {
+    const seconds = Math.max(0, Math.floor(ms / 1000));
+
+    return [
+        Math.floor(seconds / 3600),
+        Math.floor((seconds % 3600) / 60),
+        seconds % 60
+    ].map(n => String(n).padStart(2, "0")).join(":");
+}
+
+function showMessage(text, isError = false) {
+    $("message").textContent = text;
+    $("message").className = isError ? "error" : "success";
+}
+
+function updateButtons() {
+    const running =
+        activeTimer && !activeTimer.paused_at;
+
+    const paused =
+        activeTimer && activeTimer.paused_at;
+
+    $("start").disabled = busy || !!activeTimer;
+    $("pause").disabled = busy || !running;
+    $("resume").disabled = busy || !paused;
+    $("stop").disabled = busy || !activeTimer;
+    $("refresh").disabled = busy;
+}
+
+function updateClock() {
+    if (!activeTimer) {
+        $("timer").textContent = "00:00:00";
+        $("status").textContent = "🔴 Kein Timer aktiv";
+        return;
+    }
+
+    if (activeTimer.paused_at) {
+        $("timer").textContent = "00:00:00";
+        $("status").textContent = "🟠 Pausiert";
+        return;
+    }
+
+    const elapsed =
+        Date.now() - new Date(activeTimer.started_at).getTime();
+
+    $("timer").textContent = formatDuration(elapsed);
+    $("status").textContent = "🟢 Timer läuft";
+}
+
+async function loadData() {
+
+    const timerResult = await supabase
+        .from("active_timers")
+        .select("*")
+        .eq("user_id", currentUser.id)
+        .maybeSingle();
+
+    if (timerResult.error) {
+        throw timerResult.error;
+    }
+
+    activeTimer = timerResult.data;
+
+    const entriesResult = await supabase
+        .from("time_entries")
+        .select("id,start_time,end_time")
+        .eq("user_id", currentUser.id)
+        .eq("task_id", TASK_ID)
+        .not("end_time", "is", null)
+        .order("start_time", { ascending: false });
+
+    if (entriesResult.error) {
+        throw entriesResult.error;
+    }
+
+    entries = entriesResult.data || [];
+
+    renderEntries();
+    updateClock();
+    updateButtons();
+}
+
+function renderEntries() {
+
+    const tbody = $("entries");
+    tbody.replaceChildren();
+
+    let totalMs = 0;
+
+    for (const entry of entries) {
+
+        const start = new Date(entry.start_time);
+        const end = new Date(entry.end_time);
+
+        const duration = Math.max(
+            0,
+            end.getTime() - start.getTime()
+        );
+
+        totalMs += duration;
+
+        const row = document.createElement("tr");
+
+        for (const value of [
+            start.toLocaleString("de-AT"),
+            end.toLocaleString("de-AT"),
+            formatDuration(duration)
+        ]) {
+            const cell = document.createElement("td");
+            cell.textContent = value;
+            row.append(cell);
+        }
+
+        tbody.append(row);
+    }
+
+    $("total").textContent = formatDuration(totalMs);
+}
+
+async function performAction(functionName, parameters = {}) {
+
+    if (busy) return;
+
+    busy = true;
+    updateButtons();
+
+    try {
+
+        const { error } = await supabase.rpc(
+            functionName,
+            parameters
+        );
+
+        if (error) {
+            throw error;
+        }
+
+        await loadData();
+
+        showMessage(
+            "Aktion erfolgreich: " + functionName
+        );
+
+    } catch (error) {
+
+        showMessage(
+            "Fehler: " + error.message,
+            true
+        );
+
+    } finally {
+
+        busy = false;
+        updateButtons();
+
+    }
+}
+
+$("start").addEventListener("click", () => {
+    performAction("start_timer", {
+        p_task_id: TASK_ID
+    });
+});
+
+$("pause").addEventListener("click", () => {
+    performAction("pause_timer");
+});
+
+$("resume").addEventListener("click", () => {
+    performAction("resume_timer");
+});
+
+$("stop").addEventListener("click", () => {
+    performAction("stop_timer");
+});
+
+$("refresh").addEventListener("click", async () => {
+    try {
+        await loadData();
+        showMessage("Daten aktualisiert.");
+    } catch (error) {
+        showMessage(error.message, true);
+    }
+});
+
+$("logout").addEventListener("click", async () => {
+    await supabase.auth.signOut();
+    window.location.replace("login.html");
+});
+
+async function initialize() {
+
+    const { data, error } = await supabase.auth.getUser();
+
+    if (error || !data.user) {
+        window.location.replace("login.html");
+        return;
+    }
+
+    currentUser = data.user;
+
+    $("userEmail").textContent = currentUser.email;
+
+    try {
+        await loadData();
+        showMessage("Bereit für den Timerfunktionstest.");
+    } catch (error) {
+        showMessage(
+            "Initialisierung fehlgeschlagen: " + error.message,
+            true
+        );
+    }
+}
+
+initialize();
+
+setInterval(() => {
+    if (activeTimer && !activeTimer.paused_at) {
+        updateClock();
+    }
+}, 1000);
+
+</script>
+
+</body>
+</html>
