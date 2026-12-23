@@ -1,0 +1,1390 @@
+<!doctype html>
+<html lang="de">
+<head><meta name="MSRAI_Label_c3feb43e-95d4-42a1-ae97-85d136991a95_AI_Disclosure" content="Made with AI">
+<meta charset="utf-8">
+<meta name="viewport"
+      content="width=device-width,initial-scale=1">
+
+<title>TimeTracker Pro V8 Cloud-Test</title>
+
+<style>
+
+/* =====================================
+   TIMETRACKER PRO V7.2
+   BASISDESIGN
+===================================== */
+
+:root {
+    font-family: system-ui, Arial, sans-serif;
+
+    --bg: #eef2f8;
+    --panel: #ffffff;
+    --text: #1c2a3d;
+    --muted: #64748b;
+    --line: #d6deeb;
+}
+
+/* Dunkelmodus */
+
+body.dark {
+    --bg: #101827;
+    --panel: #1e293b;
+    --text: #f1f5f9;
+    --muted: #a8b7cc;
+    --line: #45546a;
+}
+
+/* Grundlayout */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background:
+        radial-gradient(
+            ellipse at 12% 8%,
+            #8cbaff66,
+            transparent 44%
+        ),
+        radial-gradient(
+            ellipse at 90% 20%,
+            #91e4d855,
+            transparent 46%
+        ),
+        var(--bg);
+
+    background-attachment: fixed;
+    color: var(--text);
+}
+
+body.dark {
+    background:
+        radial-gradient(
+            ellipse at 10% 10%,
+            #244c8755,
+            transparent 50%
+        ),
+        radial-gradient(
+            ellipse at 92% 30%,
+            #145e6255,
+            transparent 55%
+        ),
+        var(--bg);
+
+    background-attachment: fixed;
+}
+
+/* Kopfbereich */
+
+header {
+    background: linear-gradient(
+        120deg,
+        #1c3867ee,
+        #27568eee
+    );
+
+    color: white;
+    padding: 16px 24px;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    gap: 10px;
+    flex-wrap: wrap;
+
+    box-shadow: 0 8px 25px #0d244c25;
+}
+
+h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+h2 {
+    font-size: 19px;
+    margin: 0 0 14px;
+}
+
+main {
+    max-width: 1180px;
+    margin: auto;
+    padding: 14px;
+}
+
+/* Gläserne Dashboard-Elemente */
+
+.panel,
+.sidebar,
+.card,
+.stat {
+    background: color-mix(
+        in srgb,
+        var(--panel) 83%,
+        transparent
+    );
+
+    backdrop-filter: blur(17px) saturate(135%);
+    -webkit-backdrop-filter:
+        blur(17px) saturate(135%);
+
+    border: 1px solid var(--line);
+    border-radius: 13px;
+
+    box-shadow:
+        inset 0 1px 0 #ffffff65,
+        0 8px 25px #1a3e6820;
+}
+
+body.dark .panel,
+body.dark .sidebar,
+body.dark .card,
+body.dark .stat {
+    box-shadow:
+        inset 0 1px 0 #ffffff18,
+        0 10px 25px #0004;
+}
+
+.panel {
+    padding: 17px;
+    margin: 12px 0;
+    min-width: 0;
+}
+
+/* Schaltflächen */
+
+button {
+    border: 0;
+    background: #dce6f5;
+    color: #18304e;
+
+    cursor: pointer;
+    font-weight: 650;
+
+    padding: 9px;
+    border-radius: 8px;
+
+    transition:
+        transform .14s,
+        box-shadow .14s,
+        filter .14s;
+
+    box-shadow:
+        0 4px 0 #102b4930,
+        0 7px 12px #0002,
+        inset 0 1px 0 #ffffffa0;
+}
+
+button:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+button:active {
+    transform: translateY(3px);
+    box-shadow:
+        0 1px 0 #102b4940,
+        inset 0 3px 8px #0004;
+}
+
+button.primary {
+    background: #2563eb;
+    color: white;
+}
+
+button.start {
+    background: #16803d;
+    color: white;
+}
+
+button.stop,
+button.danger {
+    background: #c93542;
+    color: white;
+}
+
+button.pause {
+    background: #f59e0b;
+    color: #172033;
+}
+
+/* Eingabefelder */
+
+input,
+select {
+    font: inherit;
+    padding: 9px;
+    border-radius: 8px;
+
+    background: var(--panel);
+    color: var(--text);
+
+    border: 1px solid var(--line);
+    max-width: 100%;
+}
+
+input[type="text"] {
+    min-width: 170px;
+    flex: 1;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+    outline: 3px solid #60a5fa;
+}
+
+/* Allgemeine Hilfsklassen */
+
+.row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.muted {
+    color: var(--muted);
+    font-size: 13px;
+}
+
+/* Dashboard */
+
+.app-layout {
+    display: grid;
+    grid-template-columns: 270px minmax(0, 1fr);
+    gap: 14px;
+}
+
+.sidebar {
+    padding: 14px;
+    align-self: start;
+    position: sticky;
+    top: 10px;
+}
+
+.workspace {
+    min-width: 0;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+}
+
+/* Ende Teil 1.
+   CSS wird in Teil 2 fortgesetzt. */
+      
+  /* =====================================
+   TEIL 2: DASHBOARD-DESIGN
+===================================== */
+
+/* Statistik und Aufgabenkarten */
+
+.stats,
+.cards {
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(190px, 1fr));
+    gap: 10px;
+}
+
+.stat,
+.card {
+    padding: 13px;
+    border-radius: 12px;
+}
+
+.stat strong {
+    display: block;
+    font-size: 25px;
+    color: #3b82f6;
+}
+
+.card.active {
+    border: 2px solid #22c55e;
+}
+
+.clock {
+    font-size: 24px;
+    font-weight: 700;
+    margin: 10px 0;
+}
+
+/* Aufgabenkarten */
+
+.task-card {
+    position: relative;
+    min-height: 280px;
+    border-radius: 17px;
+    padding: 40px 14px 17px;
+    cursor: grab;
+}
+
+.task-card.dragging {
+    opacity: .5;
+}
+
+.task-card.drop-target {
+    outline: 2px dashed #3b82f6;
+    outline-offset: 3px;
+}
+
+.task-title {
+    font-size: clamp(15px, 1.4vw, 20px);
+    font-weight: 700;
+    line-height: 1.25;
+    text-align: center;
+    overflow-wrap: anywhere;
+    min-height: 2.5em;
+    margin: 0 0 12px;
+    cursor: text;
+}
+
+/* Löschen-Symbol */
+
+.task-x {
+    position: absolute;
+    right: 7px;
+    top: 7px;
+
+    border-radius: 50%;
+    background: transparent;
+    color: var(--muted);
+
+    width: 27px;
+    height: 27px;
+    padding: 0;
+
+    font-size: 20px;
+    box-shadow: none;
+}
+
+.task-x:hover {
+    background: #d9464650;
+    color: var(--text);
+}
+
+/* Start-, Pause- und Stopp-Buttons */
+
+.task-controls {
+    justify-content: center;
+    gap: 15px;
+}
+
+.round {
+    border-radius: 50%;
+    width: 76px;
+    height: 76px;
+    padding: 5px;
+    font-size: 13px;
+
+    box-shadow:
+        inset 0 2px 3px #ffffff75,
+        inset 0 -5px 10px #0003,
+        0 7px 0 #18354b55,
+        0 12px 17px #0003;
+}
+
+/* Bereiche */
+
+.area-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+
+    padding: 8px;
+    margin: 8px 0;
+
+    border-bottom: 1px solid var(--line);
+}
+
+.area-row > input {
+    width: 100%;
+    min-width: 0;
+    flex: 1;
+}
+
+/* Farbpalette */
+
+.palette {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 10px 0;
+}
+
+.color-picker {
+    position: relative;
+    display: inline-block;
+}
+
+.color-picker summary {
+    list-style: none;
+    cursor: pointer;
+
+    width: 38px;
+    height: 34px;
+
+    border-radius: 9px;
+    border: 1px solid var(--line);
+
+    background: var(--selected-color);
+}
+
+.color-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 30px);
+    gap: 7px;
+
+    position: absolute;
+    left: 0;
+    top: 39px;
+
+    background: var(--panel);
+    border: 1px solid var(--line);
+
+    border-radius: 12px;
+    padding: 10px;
+    z-index: 20;
+}
+
+.color-dot {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    padding: 0;
+}
+
+/* Kalender */
+
+.calendar {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.day {
+    min-height: 72px;
+    padding: 5px;
+
+    background: var(--panel);
+    color: var(--text);
+
+    border: 1px solid var(--line);
+    text-align: left;
+}
+
+.day.sel {
+    background: #93c5fd;
+    color: #10233d;
+}
+
+.weekday {
+    text-align: center;
+    font-weight: 700;
+}
+
+/* Tabellen */
+
+.tablewrap {
+    overflow: auto;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+}
+
+td,
+th {
+    padding: 8px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+}
+
+/* Dialogfenster */
+
+dialog {
+    border: 1px solid var(--line);
+    border-radius: 12px;
+
+    background: var(--panel);
+    color: var(--text);
+
+    max-width: 95vw;
+}
+
+dialog::backdrop {
+    background: #0009;
+}
+
+dialog form {
+    display: grid;
+    gap: 10px;
+    min-width: min(360px, 80vw);
+}
+
+/* Diagramme */
+
+.bar-chart {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.bar-row {
+    display: grid;
+    grid-template-columns:
+        minmax(65px, 135px)
+        minmax(60px, 1fr)
+        90px;
+
+    align-items: center;
+    gap: 9px;
+    font-size: 12px;
+}
+
+.bar-track {
+    height: 17px;
+    background: var(--line);
+    border-radius: 20px;
+    overflow: hidden;
+}
+
+.bar-fill {
+    height: 100%;
+    border-radius: 20px;
+
+    background:
+        linear-gradient(90deg, #38bdf8, #2563eb);
+}
+
+/* Supabase-Anmeldung */
+
+#authGate {
+    max-width: 440px;
+    margin: 48px auto;
+    padding: 24px;
+
+    border-radius: 18px;
+    background: var(--panel);
+
+    box-shadow: 0 12px 35px #0002;
+    border: 1px solid var(--line);
+}
+
+#authGate form {
+    display: grid;
+    gap: 12px;
+}
+
+#authGate label {
+    display: grid;
+    gap: 5px;
+}
+
+#authGate input {
+    width: 100%;
+}
+
+#authError {
+    color: #c93542;
+}
+
+body:not(.authenticated) main,
+body:not(.authenticated) #helpFloat,
+body:not(.authenticated) #helpPanel {
+    display: none !important;
+}
+
+body.authenticated #authGate {
+    display: none;
+}
+
+#authBar {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+body.authenticated #authBar {
+    display: flex;
+}
+
+/* Responsive Design */
+
+@media (max-width: 800px) {
+    .app-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        position: static;
+    }
+}
+
+@media (max-width: 500px) {
+    main {
+        padding: 7px;
+    }
+
+    .panel {
+        padding: 11px;
+    }
+
+    .dashboard {
+        grid-template-columns: 1fr;
+    }
+
+    .round {
+        width: 64px;
+        height: 64px;
+        font-size: 12px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>⏱ TimeTracker Pro V8 Cloud-Test</h1>
+        <small>Persönliche Zeiterfassung</small>
+    </div>
+
+    <div class="row">
+        <label for="lang">Sprache</label>
+
+        <select id="lang">
+            <option value="de">Deutsch</option>
+            <option value="en">English</option>
+            <option value="it">Italiano</option>
+            <option value="fr">Français</option>
+        </select>
+
+        <button id="theme" type="button">
+            🌙 Dunkelmodus
+        </button>
+    </div>
+
+    <div id="authBar">
+        <span id="authEmail"></span>
+
+        <button id="signOut" type="button">
+            Abmelden
+        </button>
+    </div>
+</header>
+
+<!-- SUPABASE LOGIN -->
+
+<section id="authGate">
+
+    <h2>🔐 TimeTracker Pro V8 Cloud-Test</h2>
+
+    <p>
+        Mit deinem bestehenden Supabase-Konto anmelden.
+    </p>
+
+    <form id="authForm">
+
+        <label>
+            E-Mail-Adresse
+
+            <input
+                id="authLogin"
+                type="email"
+                autocomplete="username"
+                required>
+        </label>
+
+        <label>
+            Passwort
+
+            <input
+                id="authPassword"
+                type="password"
+                autocomplete="current-password"
+                required>
+        </label>
+
+        <button
+            class="primary"
+            type="submit"
+            id="authSubmit">
+            Anmelden
+        </button>
+
+    </form>
+
+    <p
+        id="authError"
+        role="alert"
+        aria-live="polite">
+    </p>
+
+    <p class="muted">
+        Dein bestehendes Benutzerkonto bleibt erhalten.
+    </p>
+
+</section>
+
+<main><section class="panel"><strong>☁️ V8 Cloud-Test</strong> <span id="cloudStatus" role="status">Anmeldung prüfen …</span><p class="muted">Testversion mit zentralen Supabase-Daten. Die bisherige V7.2 bleibt unverändert.</p></section>
+
+<div class="app-layout">
+
+    <!-- VERWALTUNGSBEREICH -->
+
+    <aside class="sidebar">
+
+        <h2 data-i18n="manage">
+            ⚙️ Verwaltung
+        </h2>
+
+        <p class="muted" data-i18n="sidehelp">
+            Bereiche und Aufgaben hier erstellen
+            oder bearbeiten.
+        </p>
+
+        <div id="management"></div>
+
+    </aside>
+
+    <!-- DASHBOARD -->
+
+    <div class="workspace">
+
+        <p class="muted" data-i18n="draghelp">
+            Dashboard-Kacheln per Drag & Drop anordnen.
+        </p>
+
+        <div id="dashboard" class="dashboard">
+
+            <!-- ZEITÜBERSICHT -->
+
+            <section
+                class="panel widget"
+                draggable="true"
+                data-widget="overview">
+
+                <div class="row">
+
+                    <h2>📊 Übersicht</h2>
+
+                    <button class="move" data-dir="-1">
+                        ↑
+                    </button>
+
+                    <button class="move" data-dir="1">
+                        ↓
+                    </button>
+
+                </div>
+
+                <div class="stats">
+
+                    <div class="stat">
+                        Heute
+                        <strong id="today">
+                            00:00:00
+                        </strong>
+                    </div>
+
+                    <div class="stat">
+                        Woche
+                        <strong id="week">
+                            00:00:00
+                        </strong>
+                    </div>
+
+                    <div class="stat">
+                        Monat
+                        <strong id="month">
+                            00:00:00
+                        </strong>
+                    </div>
+
+                    <div class="stat">
+                        Gesamt
+                        <strong id="total">
+                            00:00:00
+                        </strong>
+                    </div>
+
+                </div>
+
+                <p id="status">
+                    🔴 Keine Aufgabe aktiv
+                </p>
+
+                <!-- ZEITRAUM AUSWÄHLEN -->
+
+                <div class="row">
+
+                    <label>
+                        Zusammenfassung
+
+                        <select id="summaryPeriod">
+
+                            <option value="day">
+                                Tag
+                            </option>
+
+                            <option value="week">
+                                Woche
+                            </option>
+
+                            <option value="month">
+                                Monat
+                            </option>
+
+                        </select>
+                    </label>
+
+                    <button
+                        id="periodPrev"
+                        type="button">
+                        ◀
+                    </button>
+
+                    <strong id="periodLabel"></strong>
+
+                    <button
+                        id="periodNext"
+                        type="button">
+                        ▶
+                    </button>
+
+                </div>
+
+                <!-- MANUELLE ZEITBUCHUNG -->
+
+                <div
+                    class="row"
+                    style="margin-top:12px">
+
+                    <button
+                        class="primary"
+                        id="manualAdd"
+                        type="button">
+
+                        ＋ Buchung manuell erfassen
+
+                    </button>
+
+                </div>
+
+                <!-- ZUSAMMENGEFASSTE BUCHUNGEN -->
+
+                <div id="groupedEntries"></div>
+
+                <!-- DIAGRAMME -->
+
+                <h3>Balkenvergleich</h3>
+
+                <div class="row">
+
+                    <label>
+                        Vergleichen
+
+                        <select id="chartMode">
+
+                            <option value="days">
+                                Tage
+                            </option>
+
+                            <option value="areas">
+                                Bereiche
+                            </option>
+
+                            <option value="tasks">
+                                Aufgaben
+                            </option>
+
+                        </select>
+
+                    </label>
+
+                </div>
+
+                <div class="row chart-buttons">
+
+                    <button
+                        type="button"
+                        data-chart="bar"
+                        class="selected-chart">
+
+                        ▰ Balken
+
+                    </button>
+
+                    <button
+                        type="button"
+                        data-chart="column">
+
+                        ▥ Säulen
+
+                    </button>
+
+                    <button
+                        type="button"
+                        data-chart="ring">
+
+                        ◉ Ring
+
+                    </button>
+
+                </div>
+
+                <div
+                    id="barChart"
+                    class="bar-chart">
+                </div>
+
+            </section>
+
+            <!-- BEREICHSVERWALTUNG -->
+
+            <section
+                class="panel widget"
+                draggable="true"
+                data-widget="areas">
+
+                <div class="row">
+
+                    <h2>📁 Bereiche</h2>
+
+                    <button
+                        class="move"
+                        data-dir="-1">
+                        ↑
+                    </button>
+
+                    <button
+                        class="move"
+                        data-dir="1">
+                        ↓
+                    </button>
+
+                </div>
+
+                <form
+                    id="areaForm"
+                    class="row">
+
+                    <input
+                        id="areaName"
+                        type="text"
+                        maxlength="60"
+                        placeholder="Neuer Bereich"
+                        required>
+
+                    <button class="primary">
+                        Hinzufügen
+                    </button>
+
+                </form>
+
+                <!-- FARBAUSWAHL -->
+
+                <div
+                    id="palette"
+                    class="palette">
+                </div>
+
+                <!-- BEREICHSLISTE -->
+
+                <div id="areaList"></div>
+
+            </section>
+
+            <!-- AUFGABEN -->
+
+            <section
+                class="panel widget"
+                draggable="true"
+                data-widget="tasks">
+
+                <div class="row">
+
+                    <h2>▶ Aufgaben</h2>
+
+                    <button
+                        class="move"
+                        data-dir="-1">
+                        ↑
+                    </button>
+
+                    <button
+                        class="move"
+                        data-dir="1">
+                        ↓
+                    </button>
+
+                </div>
+
+                <!-- AUFGABE ERSTELLEN -->
+
+                <form
+                    id="taskForm"
+                    class="row">
+
+                    <select
+                        id="taskArea"
+                        required>
+                    </select>
+
+                    <input
+                        id="taskName"
+                        type="text"
+                        maxlength="80"
+                        placeholder="Aufgabe"
+                        required>
+
+                    <button class="primary">
+                        Hinzufügen
+                    </button>
+
+                </form>
+
+                <!-- AUFGABENFILTER -->
+
+                <p>
+
+                    <select
+                        id="filter"
+                        aria-label="Bereich filtern">
+                    </select>
+
+                </p>
+
+                <!-- AUFGABENKARTEN -->
+
+                <div
+                    id="taskList"
+                    class="cards">
+                </div>
+
+            </section>
+                        <!-- KALENDER -->
+
+            <section
+                class="panel widget"
+                draggable="true"
+                data-widget="calendar">
+
+                <div
+                    class="row"
+                    style="justify-content:space-between">
+
+                    <button
+                        id="prev"
+                        type="button">
+                        ◀
+                    </button>
+
+                    <h2 id="monthTitle"></h2>
+
+                    <button
+                        id="next"
+                        type="button">
+                        ▶
+                    </button>
+
+                    <button
+                        class="move"
+                        data-dir="-1"
+                        type="button">
+                        ↑
+                    </button>
+
+                    <button
+                        class="move"
+                        data-dir="1"
+                        type="button">
+                        ↓
+                    </button>
+
+                </div>
+
+                <!-- KALENDERFELDER -->
+
+                <div
+                    id="calendar"
+                    class="calendar">
+                </div>
+
+                <!-- AUSGEWÄHLTER TAG -->
+
+                <h3 id="dayTitle"></h3>
+
+                <div class="tablewrap">
+
+                    <table>
+
+                        <thead>
+                            <tr>
+                                <th>Aufgabe</th>
+                                <th>Start</th>
+                                <th>Ende</th>
+                                <th>Dauer</th>
+                                <th>Aktion</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="dayRows"></tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </div>
+        <!-- Ende Dashboard -->
+
+    </div>
+    <!-- Ende Workspace -->
+
+</div>
+<!-- Ende App-Layout -->
+
+
+<!-- DATENSICHERUNG -->
+
+<section class="panel">
+
+    <h2 data-i18n="backup">
+        💾 Daten sichern
+    </h2>
+
+    <div class="row">
+
+        <button
+            id="csv"
+            type="button">
+            CSV exportieren
+        </button>
+
+        <button
+            id="backup"
+            type="button">
+            JSON-Backup
+        </button>
+
+        <button
+            id="restore"
+            type="button">
+            Backup importieren
+        </button>
+
+        <input
+            type="file"
+            id="file"
+            accept=".json"
+            hidden>
+
+    </div>
+
+    <p class="muted">
+        Lokale Testversion mit Supabase-Anmeldung.
+        Die Zeitbuchungen werden noch nicht online
+        synchronisiert.
+    </p>
+
+</section>
+
+</main>
+
+
+<!-- HILFE-FUNKTION -->
+
+<button
+    id="helpFloat"
+    type="button"
+    aria-label="Hilfe öffnen"
+    title="Hilfe">
+    ?
+</button>
+
+<aside
+    id="helpPanel"
+    hidden>
+
+    <div
+        class="row"
+        style="justify-content:space-between">
+
+        <h2 data-i18n="help">
+            Hilfe & Tour
+        </h2>
+
+        <button
+            id="helpClose"
+            type="button">
+            ✕
+        </button>
+
+    </div>
+
+    <p
+        id="helpStep"
+        aria-live="polite">
+    </p>
+
+    <div class="row">
+
+        <button
+            id="helpPrev"
+            type="button">
+            ◀
+        </button>
+
+        <button
+            id="helpNext"
+            type="button">
+            ▶
+        </button>
+
+        <button
+            id="tipsToggle"
+            type="button">
+            Tipps: Aus
+        </button>
+
+    </div>
+
+</aside>
+
+
+<!-- MANUELLE ZEITBUCHUNG -->
+
+<dialog id="manualDialog">
+
+    <form id="manualForm">
+
+        <h2>Manuelle Zeitbuchung</h2>
+
+        <label>
+            Aufgabe
+            <select
+                id="manualTask"
+                required>
+            </select>
+        </label>
+
+        <label>
+            Start
+
+            <input
+                id="manualStart"
+                type="datetime-local"
+                step="1"
+                required>
+        </label>
+
+        <label>
+            Ende
+
+            <input
+                id="manualEnd"
+                type="datetime-local"
+                step="1"
+                required>
+        </label>
+
+        <p
+            id="manualError"
+            role="alert"
+            style="color:#dc2626">
+        </p>
+
+        <div class="row">
+
+            <button class="primary">
+                Buchung speichern
+            </button>
+
+            <button
+                id="manualCancel"
+                type="button">
+                Abbrechen
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+
+
+<!-- ZEITBUCHUNG BEARBEITEN -->
+
+<dialog id="editDialog">
+
+    <form id="editForm">
+
+        <h2>Zeitbuchung bearbeiten</h2>
+
+        <label>
+            Start
+
+            <input
+                id="editStart"
+                type="datetime-local"
+                step="1"
+                required>
+        </label>
+
+        <label>
+            Ende
+
+            <input
+                id="editEnd"
+                type="datetime-local"
+                step="1"
+                required>
+        </label>
+
+        <p
+            id="editError"
+            role="alert"
+            style="color:#dc2626">
+        </p>
+
+        <div class="row">
+
+            <button class="primary">
+                Speichern
+            </button>
+
+            <button
+                id="cancelEdit"
+                type="button">
+                Abbrechen
+            </button>
+
+        </div>
+
+    </form>
+
+</dialog>
+<!-- SUPABASE JAVASCRIPT BIBLIOTHEK -->
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+
+<script>
+(()=>{'use strict';const $=id=>document.getElementById(id);const client=window.supabase?.createClient('https://jwpllagmrkvhpbalqzub.supabase.co','sb_publishable_6W8O2KgKeIC4pVJkDL-C4A_83aAr26H');let user=null,areas=[],tasks=[],entries=[],active=null,settings=null,busy=false,view=new Date(),selected=key(new Date()),periodDate=new Date(),chart='bar',filter='all',editing=null;const palette=['#2563eb','#16a34a','#dc2626','#eab308','#9333ea','#ea580c','#0891b2','#db2777','#64748b'];let chosen=palette[0];const uid=()=>crypto.randomUUID();function key(d){return[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}function parse(k){const[y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d)}function range(k){const a=parse(k),b=new Date(a);b.setDate(b.getDate()+1);return[a.getTime(),b.getTime()]}function fmt(ms){let s=Math.max(0,Math.floor(ms/1000));return[Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(n=>String(n).padStart(2,'0')).join(':')}function clock(t){return new Date(t).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})}function local(t){const d=new Date(t),p=n=>String(n).padStart(2,'0');return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'T'+p(d.getHours())+':'+p(d.getMinutes())+':'+p(d.getSeconds())}function area(id){return areas.find(x=>x.id===id)}function task(id){return tasks.find(x=>x.id===id)}function btn(label,fn,cls=''){const b=document.createElement('button');b.type='button';b.textContent=label;b.className=cls;b.onclick=fn;return b}function txt(tag,v){const n=document.createElement(tag);n.textContent=v;return n}function msg(v){$('cloudStatus').textContent=v}function fail(e){msg('⚠️ '+(e?.message||String(e)));console.error(e)}function intervals(){const x=entries.map(e=>({id:e.id,taskId:e.task_id,start:Date.parse(e.start_time),end:Date.parse(e.end_time),taskName:task(e.task_id)?.name||'Gelöschte Aufgabe',areaId:task(e.task_id)?.area_id}));if(active&&!active.paused_at)x.push({id:'active',taskId:active.task_id,start:Date.parse(active.started_at),end:Date.now(),taskName:task(active.task_id)?.name||'Aktiv',areaId:task(active.task_id)?.area_id});return x}function overlap(a,b,c,d){return Math.max(0,Math.min(b,d)-Math.max(a,c))}function duration(a,b){return intervals().reduce((sum,e)=>sum+overlap(e.start,e.end,a,b),0)}function day(k){return duration(...range(k))}async function query(p){const{data,error}=await p;if(error)throw error;return data}async function reload(){if(!user)return;[areas,tasks,entries]=await Promise.all([query(client.from('areas').select('id,name,color').eq('user_id',user.id).order('created_at')),query(client.from('tasks').select('id,name,area_id,sort_order').eq('user_id',user.id).order('sort_order')),query(client.from('time_entries').select('id,task_id,start_time,end_time').eq('user_id',user.id).not('end_time','is',null).order('start_time'))]);active=await query(client.from('active_timers').select('*').eq('user_id',user.id).maybeSingle());settings=await query(client.from('user_settings').select('*').eq('user_id',user.id).maybeSingle());render()}async function action(fn){if(busy)return;busy=true;msg('Speichere …');try{await fn();await reload();msg('✅ In Supabase gespeichert')}catch(e){fail(e)}finally{busy=false}}async function rpc(name,args={}){await query(client.rpc(name,args))}function colorPicker(value,change){const d=document.createElement('details');d.className='color-picker';const summary=document.createElement('summary');summary.style.setProperty('--selected-color',value);d.append(summary);const grid=document.createElement('div');grid.className='color-grid';for(const c of palette){const b=btn('',()=>{change(c);summary.style.setProperty('--selected-color',c);d.open=false},'color-dot');b.style.background=c;grid.append(b)}const custom=document.createElement('input');custom.type='color';custom.value=value;custom.oninput=()=>change(custom.value);grid.append(custom);d.append(grid);return d}function renderAreas(){const box=$('areaList'),sel=$('taskArea'),f=$('filter'),previous=sel.value;box.replaceChildren();sel.replaceChildren();f.replaceChildren();f.add(new Option('Alle Bereiche','all'));for(const a of areas){const row=document.createElement('div');row.className='area-row';row.style.borderLeft='5px solid '+a.color;const input=document.createElement('input');input.value=a.name;input.maxLength=60;input.onchange=()=>action(()=>query(client.from('areas').update({name:input.value.trim()||a.name}).eq('id',a.id)));row.append(input,colorPicker(a.color,c=>action(()=>query(client.from('areas').update({color:c}).eq('id',a.id)))),btn('✕',()=>{if(!confirm('Bereich samt Aufgaben löschen? Historische Buchungen können ihre Aufgabenzuordnung verlieren.'))return;action(async()=>{await query(client.from('tasks').delete().eq('area_id',a.id));await query(client.from('areas').delete().eq('id',a.id))})},'danger'));box.append(row);sel.add(new Option(a.name,a.id));f.add(new Option(a.name,a.id))}if([...sel.options].some(x=>x.value===previous))sel.value=previous;f.value=areas.some(a=>a.id===filter)?filter:'all';filter=f.value}function renderTasks(){const box=$('taskList');box.replaceChildren();for(const t of tasks.filter(t=>filter==='all'||t.area_id===filter)){const a=area(t.area_id),on=active?.task_id===t.id,c=document.createElement('div');c.className='card task-card'+(on?' active':'');c.style.borderTop='5px solid '+(a?.color||'#64748b');if(on)c.style.background='color-mix(in srgb,'+(a?.color||'#22c55e')+' 15%,var(--panel))';c.append(btn('×',()=>{if(on){alert('Aktive Aufgabe zuerst stoppen.');return}if(confirm('Aufgabe löschen?'))action(()=>query(client.from('tasks').delete().eq('id',t.id)))},'task-x'));const h=txt('h3',t.name);h.className='task-title';h.title='Zum Umbenennen klicken';h.onclick=()=>{const n=prompt('Aufgabe umbenennen',t.name);if(n?.trim())action(()=>query(client.from('tasks').update({name:n.trim()}).eq('id',t.id)))};c.append(h);const label=txt('label','Bereich '),select=document.createElement('select');for(const a of areas)select.add(new Option(a.name,a.id));select.value=t.area_id;select.onchange=()=>action(()=>query(client.from('tasks').update({area_id:select.value}).eq('id',t.id)));label.append(select);c.append(label);c.append(txt('p',on?(active.paused_at?'🟠 PAUSE':'🟢 AKTIV'):'🔴 INAKTIV'));const total=intervals().filter(e=>e.taskId===t.id).reduce((s,e)=>s+e.end-e.start,0),time=txt('div',fmt(total));time.className='clock';c.append(time);const controls=document.createElement('div');controls.className='row task-controls';if(!on)controls.append(btn('▶ Start',()=>action(()=>rpc('start_timer',{p_task_id:t.id})),'round start'));else controls.append(btn(active.paused_at?'▶ Weiter':'Ⅱ Pause',()=>action(()=>rpc(active.paused_at?'resume_timer':'pause_timer')),'round pause'));controls.append(btn('■ Stopp',()=>action(()=>rpc('stop_timer')),'round stop'));c.append(controls);const order=document.createElement('div');order.className='row';order.style.justifyContent='center';for(const delta of [-1,1])order.append(btn(delta<0?'↑':'↓',()=>action(async()=>{const i=tasks.indexOf(t),other=tasks[i+delta];if(!other)return;await query(client.from('tasks').update({sort_order:other.sort_order}).eq('id',t.id));await query(client.from('tasks').update({sort_order:t.sort_order}).eq('id',other.id))})));c.append(order);box.append(c)}}function stats(){const now=new Date(),mid=new Date(now.getFullYear(),now.getMonth(),now.getDate()),w=new Date(mid);w.setDate(w.getDate()-(w.getDay()+6)%7);$('today').textContent=fmt(day(key(now)));$('week').textContent=fmt(duration(w.getTime(),Date.now()));$('month').textContent=fmt(duration(new Date(now.getFullYear(),now.getMonth(),1).getTime(),Date.now()));$('total').textContent=fmt(intervals().reduce((s,e)=>s+e.end-e.start,0));$('status').textContent=active?(active.paused_at?'🟠 Pause: ':'🟢 Aktiv: ')+(task(active.task_id)?.name||'Aufgabe'):'🔴 Keine Aufgabe aktiv'}function calendar(){const root=$('calendar'),y=view.getFullYear(),m=view.getMonth();root.replaceChildren();$('monthTitle').textContent=view.toLocaleDateString('de-AT',{month:'long',year:'numeric'});for(const w of ['Mo','Di','Mi','Do','Fr','Sa','So']){const d=txt('div',w);d.className='weekday';root.append(d)}for(let i=0;i<(new Date(y,m,1).getDay()+6)%7;i++)root.append(document.createElement('div'));for(let n=1;n<=new Date(y,m+1,0).getDate();n++){const k=key(new Date(y,m,n)),b=btn(String(n),()=>{selected=k;calendar();renderDay()},'day'+(selected===k?' sel':''));if(day(k))b.append(txt('small',fmt(day(k))));root.append(b)}}function editEntry(id){const e=entries.find(x=>x.id===id);if(!e)return;editing=id;$('editStart').value=local(Date.parse(e.start_time));$('editEnd').value=local(Date.parse(e.end_time));$('editDialog').showModal()}function deleteEntry(id){if(confirm('Einzelne Zeitbuchung löschen?'))action(()=>query(client.from('time_entries').delete().eq('id',id)))}function renderDay(){const body=$('dayRows');body.replaceChildren();const[from,to]=range(selected);$('dayTitle').textContent='📅 '+parse(selected).toLocaleDateString('de-AT')+' · '+fmt(day(selected));for(const e of intervals().filter(e=>overlap(e.start,e.end,from,to)>0)){const row=document.createElement('tr');for(const v of [e.taskName,clock(e.start),e.id==='active'?'Läuft':clock(e.end),fmt(overlap(e.start,e.end,from,to))])row.append(txt('td',v));const cell=document.createElement('td');if(e.id!=='active')cell.append(btn('✏',()=>editEntry(e.id)),btn('✕',()=>deleteEntry(e.id),'danger'));row.append(cell);body.append(row)}}function periodRange(){const d=new Date(periodDate.getFullYear(),periodDate.getMonth(),periodDate.getDate()),mode=$('summaryPeriod').value;if(mode==='week')d.setDate(d.getDate()-(d.getDay()+6)%7);if(mode==='month')d.setDate(1);const end=new Date(d);if(mode==='day')end.setDate(end.getDate()+1);else if(mode==='week')end.setDate(end.getDate()+7);else end.setMonth(end.getMonth()+1);return[d.getTime(),end.getTime()]}function summary(){const[from,to]=periodRange(),items=intervals().filter(e=>overlap(e.start,e.end,from,to)>0),root=$('groupedEntries');$('periodLabel').textContent=new Date(from).toLocaleDateString('de-AT')+' – '+new Date(to-1).toLocaleDateString('de-AT');root.replaceChildren();const groups=new Map();for(const e of items){const g=groups.get(e.taskId)||[];g.push(e);groups.set(e.taskId,g)}for(const[id,list]of groups){const d=document.createElement('details'),h=document.createElement('summary');h.textContent=(task(id)?.name||'Aufgabe')+' · '+fmt(list.reduce((s,e)=>s+overlap(e.start,e.end,from,to),0))+' · '+list.length+' Buchungen';d.append(h);for(const e of list){const row=document.createElement('div');row.className='row';row.append(txt('span',new Date(e.start).toLocaleString('de-AT')+' · '+fmt(overlap(e.start,e.end,from,to))));if(e.id!=='active')row.append(btn('✏',()=>editEntry(e.id)),btn('✕',()=>deleteEntry(e.id),'danger'));d.append(row)}root.append(d)}chartRender(items,from,to)}function chartRender(items,from,to){const root=$('barChart'),map=new Map(),mode=$('chartMode').value;root.replaceChildren();for(const e of items){const name=mode==='areas'?(area(e.areaId)?.name||'Bereich'):mode==='tasks'?e.taskName:key(new Date(e.start));map.set(name,(map.get(name)||0)+overlap(e.start,e.end,from,to))}const values=[...map].sort((a,b)=>b[1]-a[1]),max=Math.max(1,...values.map(x=>x[1]));if(chart==='ring'){const total=values.reduce((s,x)=>s+x[1],0);if(!total)return;const colors=['#38bdf8','#818cf8','#34d399','#fbbf24','#fb7185'];let acc=0;const segments=values.map((v,i)=>{const st=acc/total*100;acc+=v[1];return colors[i%colors.length]+' '+st+'% '+acc/total*100+'%'});const ring=document.createElement('div');ring.style.cssText='width:220px;height:220px;border-radius:50%;margin:auto;background:conic-gradient('+segments.join(',')+');display:grid;place-items:center';const center=txt('strong',fmt(total));center.style.cssText='background:var(--panel);border-radius:50%;width:125px;height:125px;display:grid;place-items:center';ring.append(center);root.append(ring);for(const [name,ms] of values)root.append(txt('p',name+' · '+fmt(ms)));return}for(const[name,ms]of values){const row=document.createElement('div');row.className='bar-row';const track=document.createElement('div');track.className='bar-track';const fill=document.createElement('div');fill.className='bar-fill';fill.style.width=ms/max*100+'%';if(chart==='column'){track.style.height='100px';track.style.display='flex';track.style.alignItems='end';fill.style.width='55%';fill.style.height=ms/max*100+'%'}track.append(fill);row.append(txt('span',name),track,txt('strong',fmt(ms)));root.append(row)}}function render(){renderAreas();renderTasks();stats();calendar();renderDay();summary();document.body.classList.toggle('dark',settings?.theme==='dark');$('theme').textContent=settings?.theme==='dark'?'☀️ Hellmodus':'🌙 Dunkelmodus'}async function saveSettings(patch){await action(async()=>{await query(client.from('user_settings').upsert({user_id:user.id,theme:settings?.theme||'light',language:settings?.language||'de',dashboard_layout:settings?.dashboard_layout||['tasks','overview','calendar'],...patch}))})}function wire(){const areasWidget=document.querySelector('[data-widget="areas"]');areasWidget.draggable=false;$('management').append(areasWidget);$('palette').append(colorPicker(chosen,c=>chosen=c));$('areaForm').onsubmit=e=>{e.preventDefault();const n=$('areaName').value.trim();if(!n)return;action(()=>query(client.from('areas').insert({user_id:user.id,name:n,color:chosen})));$('areaName').value='';chosen=palette[(palette.indexOf(chosen)+1)%palette.length]};$('taskForm').onsubmit=e=>{e.preventDefault();const n=$('taskName').value.trim(),area_id=$('taskArea').value;if(!n||!area_id)return;action(()=>query(client.from('tasks').insert({user_id:user.id,area_id,name:n,sort_order:tasks.length+1})));$('taskName').value=''};$('filter').onchange=e=>{filter=e.target.value;renderTasks()};$('theme').onclick=()=>saveSettings({theme:settings?.theme==='dark'?'light':'dark'});$('lang').onchange=e=>saveSettings({language:e.target.value});$('prev').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()-1,1);calendar()};$('next').onclick=()=>{view=new Date(view.getFullYear(),view.getMonth()+1,1);calendar()};$('summaryPeriod').onchange=summary;$('chartMode').onchange=summary;$('periodPrev').onclick=()=>{periodDate.setDate(periodDate.getDate()-($('summaryPeriod').value==='week'?7:1));if($('summaryPeriod').value==='month')periodDate.setMonth(periodDate.getMonth()-1);summary()};$('periodNext').onclick=()=>{periodDate.setDate(periodDate.getDate()+($('summaryPeriod').value==='week'?7:1));if($('summaryPeriod').value==='month')periodDate.setMonth(periodDate.getMonth()+1);summary()};document.querySelectorAll('[data-chart]').forEach(b=>b.onclick=()=>{chart=b.dataset.chart;summary()});$('manualAdd').onclick=()=>{const s=$('manualTask');s.replaceChildren();for(const t of tasks)s.add(new Option(t.name,t.id));if(!tasks.length)return alert('Erst eine Aufgabe erstellen.');$('manualStart').value=local(Date.now()-3600000);$('manualEnd').value=local(Date.now());$('manualDialog').showModal()};$('manualCancel').onclick=()=>$('manualDialog').close();$('manualForm').onsubmit=e=>{e.preventDefault();const start=new Date($('manualStart').value).getTime(),end=new Date($('manualEnd').value).getTime();if(end<=start)return alert('Ende muss nach Start liegen.');action(()=>query(client.from('time_entries').insert({user_id:user.id,task_id:$('manualTask').value,start_time:new Date(start).toISOString(),end_time:new Date(end).toISOString()})));$('manualDialog').close()};$('cancelEdit').onclick=()=>$('editDialog').close();$('editForm').onsubmit=e=>{e.preventDefault();const start=new Date($('editStart').value).getTime(),end=new Date($('editEnd').value).getTime();if(end<=start)return alert('Ungültiger Zeitraum');action(()=>query(client.from('time_entries').update({start_time:new Date(start).toISOString(),end_time:new Date(end).toISOString()}).eq('id',editing)));$('editDialog').close()};$('backup').onclick=()=>download('TimeTracker_Cloud_Backup.json',JSON.stringify({areas,tasks,entries,active,settings},null,2),'application/json');$('csv').onclick=()=>{const rows=[['Aufgabe','Start','Ende','Stunden'],...entries.map(e=>[task(e.task_id)?.name||'',e.start_time,e.end_time,((Date.parse(e.end_time)-Date.parse(e.start_time))/3600000).toFixed(4)])];download('TimeTracker.csv','\ufeff'+rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(';')).join('\r\n'),'text/csv')};$('restore').disabled=true;$('restore').title='Cloud-Import wird nach Sicherheitstest ergänzt';$('helpFloat').onclick=()=>$('helpPanel').hidden=!$('helpPanel').hidden;$('helpClose').onclick=()=>$('helpPanel').hidden=true;const steps=['Bereiche links erstellen','Aufgaben starten und pausieren','Zeitbuchungen bearbeiten','Diagramme wechseln','Daten exportieren'];let hi=0;$('helpNext').onclick=()=>{$('helpStep').textContent=steps[++hi%steps.length]};$('helpPrev').onclick=()=>{$('helpStep').textContent=steps[(--hi+steps.length*100)%steps.length]};$('tipsToggle').onclick=()=>document.body.classList.toggle('tips-on');$('signOut').onclick=async()=>{await client.auth.signOut();location.reload()};document.querySelectorAll('.move').forEach(b=>b.onclick=()=>{const w=b.closest('.widget'),sibling=Number(b.dataset.dir)<0?w.previousElementSibling:w.nextElementSibling;if(sibling?.classList.contains('widget')){if(Number(b.dataset.dir)<0)sibling.before(w);else sibling.after(w);saveSettings({dashboard_layout:[...document.querySelectorAll('#dashboard>.widget')].map(x=>x.dataset.widget)})}})}function download(name,content,type){const u=URL.createObjectURL(new Blob([content],{type})),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1000)}async function init(){if(!client){$('authError').textContent='Supabase-Bibliothek konnte nicht geladen werden';return}const{data}=await client.auth.getUser();if(data?.user)await enter(data.user);$('authForm').onsubmit=async e=>{e.preventDefault();try{const{data,error}=await client.auth.signInWithPassword({email:$('authLogin').value,password:$('authPassword').value});if(error)throw error;await enter(data.user)}catch(e){$('authError').textContent=e.message}}}async function enter(u){if(user)return;user=u;$('authEmail').textContent=u.email;document.body.classList.add('authenticated');wire();try{await reload();msg('✅ Cloud-Verbindung aktiv')}catch(e){fail(e)}setInterval(()=>{if(user){stats();if(active){renderTasks();calendar();renderDay();summary()}}},1000);setInterval(()=>{if(user&&!busy)reload().catch(fail)},30000)}init().catch(fail)})();
+</script>
+
+</body>
+</html>
